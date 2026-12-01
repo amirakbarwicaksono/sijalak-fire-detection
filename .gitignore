@@ -1,0 +1,19 @@
+# Virtual Environment
+.venv/
+venv/
+env/
+
+# Python cache
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.Python
+
+# Dataset & Model (Mencegah file >100MB ditolak GitHub)
+dataset/
+runs/
+*.pt
+
+# System files
+.DS_Store

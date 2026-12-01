@@ -1,0 +1,745 @@
+from pathlib import Path
+import socket
+import io
+import os
+import json
+import time
+from contextlib import asynccontextmanager
+
+import cv2
+import uvicorn
+import numpy as np
+import torch
+import paho.mqtt.client as mqtt
+from fastapi import FastAPI, File, UploadFile, Query
+from fastapi.responses import StreamingResponse, HTMLResponse, Response, JSONResponse
+from ultralytics import YOLO
+
+# ------------------------------------------------------------------
+# Config
+# ------------------------------------------------------------------
+PORT = int(os.environ.get("PORT", 8000))
+DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
+SAMPLES_DIR = Path(__file__).resolve().parent / "samples"
+SAMPLES_DIR.mkdir(exist_ok=True)
+
+# ------------------------------------------------------------------
+# MQTT config
+# ------------------------------------------------------------------
+MQTT_BROKER    = os.environ.get("MQTT_BROKER", "localhost")
+MQTT_PORT      = int(os.environ.get("MQTT_PORT", 1883))
+MQTT_TOPIC     = os.environ.get("MQTT_TOPIC", "edge/yolo/fire")
+MQTT_CLIENT_ID = f"edge-yolo-{socket.gethostname()}"
+
+mqtt_client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=MQTT_CLIENT_ID)
+
+def _on_connect(client, userdata, flags, reason_code, properties):
+    if reason_code == 0:
+        print(f"✅ MQTT connected → {MQTT_BROKER}:{MQTT_PORT}")
+    else:
+        print(f"⚠️ MQTT connect failed rc={reason_code}")
+
+mqtt_client.on_connect = _on_connect
+
+# ------------------------------------------------------------------
+# Load model once at startup
+# ------------------------------------------------------------------
+model_path = Path(__file__).resolve().parent / "fire.pt"
+if not model_path.exists():
+    print(f"⚠️ Model tidak ditemukan di {model_path}, fallback ke yolov8n.pt")
+    model_path = Path(__file__).resolve().parent.parent / "yolov8n.pt"
+    if not model_path.exists():
+        model_path = "yolov8n.pt"
+
+print(f"🔧 Loading model: {model_path}  (device={DEVICE})")
+model = YOLO(str(model_path))
+model.to(DEVICE)
+
+# ------------------------------------------------------------------
+# FastAPI with lifespan (connect / disconnect MQTT)
+# ------------------------------------------------------------------
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        mqtt_client.connect(MQTT_BROKER, MQTT_PORT, keepalive=60)
+        mqtt_client.loop_start()
+    except Exception as e:
+        print(f"⚠️ MQTT connect failed: {e} — publishing disabled")
+    yield
+    try:
+        mqtt_client.loop_stop()
+        mqtt_client.disconnect()
+    except Exception:
+        pass
+
+app = FastAPI(title="SIJALAK - Edge YOLO Fire Detection", lifespan=lifespan)
+
+# ------------------------------------------------------------------
+# Helpers
+# ------------------------------------------------------------------
+def get_local_ip() -> str:
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("8.8.8.8", 80))
+        ip = s.getsockname()[0]
+    except Exception:
+        ip = "127.0.0.1"
+    finally:
+        s.close()
+    return ip
+
+def _qr_data_uri(url: str) -> str:
+    try:
+        import qrcode
+        from io import BytesIO
+        import base64
+        img = qrcode.make(url, fill_color="#0F0A1A", back_color="white")
+        buf = BytesIO()
+        img.save(buf, format="PNG")
+        b64 = base64.b64encode(buf.getvalue()).decode()
+        return f"data:image/png;base64,{b64}"
+    except Exception:
+        return ""
+
+def _list_samples() -> list[str]:
+    exts = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
+    return sorted(
+        p.name for p in SAMPLES_DIR.iterdir()
+        if p.is_file() and p.suffix.lower() in exts
+    )
+
+# ------------------------------------------------------------------
+# MQTT publish helper (Fire)
+# ------------------------------------------------------------------
+FIRE_NAMES = {"fire"}
+FIRE_CONFIDENCE_THRESHOLD = 0.60
+_last_publish = {"ts": 0.0, "count": -1}
+
+def publish_detections(detections: list[dict], source: str = "api",
+                       min_interval: float = 2.0) -> None:
+    fires = [
+        d for d in detections 
+        if d["class"] in FIRE_NAMES and d["confidence"] >= FIRE_CONFIDENCE_THRESHOLD
+    ]
+    if not fires:
+        return
+    now = time.time()
+    count = len(fires)
+    if count == _last_publish["count"] and now - _last_publish["ts"] < min_interval:
+        return
+    _last_publish["ts"] = now
+    _last_publish["count"] = count
+    
+    payload = {
+        "timestamp": now,
+        "source": source,
+        "device": MQTT_CLIENT_ID,
+        "fire_count": count,
+        "fires": [
+            {"confidence": d["confidence"], "bbox": d["bbox"]}
+            for d in fires
+        ],
+    }
+    try:
+        mqtt_client.publish(MQTT_TOPIC, json.dumps(payload), qos=1)
+        print(f"📤 MQTT → {MQTT_TOPIC}: {count} fire(s) [{source}]")
+    except Exception as e:
+        print(f"⚠️ MQTT publish failed: {e}")
+
+# ------------------------------------------------------------------
+# UI (Landing Page)
+# ------------------------------------------------------------------
+@app.get("/", response_class=HTMLResponse)
+async def index():
+    ip = get_local_ip()
+    url = f"http://{ip}:{PORT}"
+    qr = _qr_data_uri(url)
+    samples = _list_samples()
+
+    sample_html = "".join(
+        f'<a href="/detect/sample/{name}" target="_blank" class="sample-item">'
+        f'<img src="/samples/{name}" title="{name}" alt="Sample"></a>'
+        for name in samples
+    ) or "<em style='color:#D9CFE8'>Belum ada sample gambar di folder samples/</em>"
+
+    return f"""
+    <!doctype html>
+    <html lang="id">
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>SIJALAK - Deteksi Dini Kebakaran</title>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap" rel="stylesheet">
+        <style>
+          :root {{
+            --orange-main: #FF7A2F;
+            --yellow-soft: #FFD27A;
+            --yellow-icon: #FFB400;
+            --white: #FFFFFF;
+            --lavender: #D9CFE8;
+            --brown-dark: #1A0B05;
+            --bg-main: #0F0A1A;
+            --bg-how: #1A1030;
+            --bg-card-problem: #1E1430;
+            --bg-card-0103: #2B1640;
+            --purple-frame: #3B0F5C;
+            --logo-pink: #E0245E;
+            --logo-orange: #FF8A1F;
+            --logo-yellow: #FFD25A;
+            --logo-purple: #5B1A7A;
+          }}
+          * {{ box-sizing: border-box; margin: 0; padding: 0; }}
+          body {{
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: var(--bg-main);
+            color: var(--white);
+            line-height: 1.6;
+            overflow-x: hidden;
+          }}
+          
+          /* Header Gradient */
+          .header-glow {{
+            position: absolute; top: 0; left: 0; width: 100%; height: 600px;
+            background: linear-gradient(180deg, #933F1A 0%, #521230 50%, var(--bg-main) 100%);
+            z-index: -1; opacity: 0.6;
+          }}
+
+          /* Container */
+          .container {{ max-width: 1100px; margin: 0 auto; padding: 0 24px; }}
+
+          /* Hero Section */
+          .hero {{ padding: 80px 0 60px; text-align: center; }}
+          .badge-pkm {{
+            display: inline-block; background: rgba(255,255,255,0.1);
+            border: 1px solid rgba(255,255,255,0.2); border-radius: 99px;
+            padding: 6px 16px; font-size: 12px; font-weight: 600; letter-spacing: 1px;
+            color: var(--yellow-soft); margin-bottom: 24px;
+          }}
+          .hero h1 {{ font-size: 42px; font-weight: 800; line-height: 1.2; margin-bottom: 16px; }}
+          .hero h1 span {{ color: var(--orange-main); }}
+          .hero .tagline {{ font-size: 20px; color: var(--yellow-soft); font-weight: 600; margin-bottom: 24px; }}
+          .hero .desc {{ font-size: 16px; color: var(--lavender); max-width: 700px; margin: 0 auto 32px; }}
+          
+          .pillars {{ display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 24px; }}
+          .pillar-tag {{
+            border: 1px solid var(--yellow-soft); color: var(--yellow-soft);
+            padding: 6px 16px; border-radius: 99px; font-size: 12px; font-weight: 600;
+          }}
+
+          /* Problem Section */
+          .section-title {{ text-align: center; font-size: 28px; font-weight: 800; margin-bottom: 40px; }}
+          .risk-text {{ text-align: center; color: var(--yellow-soft); font-size: 18px; font-weight: 600; margin-bottom: 40px; }}
+          .grid-3 {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }}
+          .card-problem {{
+            background: var(--bg-card-problem); border-radius: 16px; padding: 32px 24px;
+            border: 1px solid rgba(255,255,255,0.05);
+          }}
+          .card-problem h3 {{ font-size: 18px; color: var(--white); margin-bottom: 12px; display: flex; align-items: center; gap: 10px; }}
+          .card-problem p {{ color: var(--lavender); font-size: 14px; }}
+          .icon-yellow {{ color: var(--yellow-icon); font-size: 24px; }}
+
+          /* How it works */
+          .how-it-works {{ background: var(--bg-how); padding: 60px 0; margin: 60px 0; }}
+          .steps {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 24px; text-align: center; }}
+          .step h4 {{ color: var(--orange-main); font-size: 18px; margin-bottom: 8px; }}
+          .step p {{ color: var(--lavender); font-size: 14px; }}
+
+          /* What Makes Different */
+          .grid-diff {{ display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }}
+          .card-diff {{
+            background: var(--bg-card-0103); border-radius: 16px; padding: 32px 24px;
+            position: relative;
+          }}
+          .card-diff .num {{ font-size: 32px; font-weight: 800; color: var(--orange-main); margin-bottom: 16px; opacity: 0.8; }}
+          .card-diff h3 {{ font-size: 16px; color: var(--yellow-soft); margin-bottom: 8px; letter-spacing: 1px; }}
+          .card-diff p {{ color: var(--lavender); font-size: 14px; }}
+
+          /* Designed For */
+          .designed-for {{ display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; margin-top: 40px; }}
+          .df-item {{
+            background: var(--bg-card-0103); padding: 16px 24px; border-radius: 12px;
+            text-align: left; flex: 1; min-width: 250px;
+          }}
+          .df-item h4 {{ color: var(--white); font-size: 16px; margin-bottom: 4px; }}
+          .df-item p {{ color: var(--lavender); font-size: 13px; }}
+
+          /* Live Demo Tool */
+          .demo-section {{ margin: 80px 0; padding-top: 40px; border-top: 1px solid rgba(255,255,255,0.1); }}
+          .demo-title {{ text-align: center; font-size: 36px; color: var(--orange-main); font-weight: 800; margin-bottom: 12px; }}
+          .demo-subtitle {{ text-align: center; color: var(--lavender); margin-bottom: 40px; font-size: 16px; }}
+          
+          .tool-container {{
+            background: var(--purple-frame); border-radius: 24px; padding: 4px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.5); max-width: 800px; margin: 0 auto;
+          }}
+          .tool-inner {{
+            background: var(--bg-main); border-radius: 20px; padding: 32px;
+          }}
+
+          /* UI Components inside Tool */
+          .upload-form {{ display: flex; flex-direction: column; gap: 16px; align-items: center; margin-bottom: 32px; }}
+          .file-input-wrapper {{
+            width: 100%; border: 2px dashed rgba(255,255,255,0.2); border-radius: 12px;
+            padding: 24px; text-align: center; cursor: pointer; transition: 0.3s;
+          }}
+          .file-input-wrapper:hover {{ border-color: var(--orange-main); background: rgba(255,122,47,0.05); }}
+          .file-input-wrapper input[type="file"] {{ display: none; }}
+          .file-input-wrapper label {{ cursor: pointer; color: var(--yellow-soft); font-weight: 600; }}
+          
+          .slider-group {{ display: flex; align-items: center; gap: 12px; color: var(--lavender); font-size: 14px; }}
+          input[type=range] {{ accent-color: var(--orange-main); }}
+          
+          .btn-primary {{
+            background: var(--orange-main); color: var(--brown-dark); font-weight: 800;
+            border: none; padding: 12px 32px; border-radius: 8px; font-size: 16px;
+            cursor: pointer; transition: 0.2s; width: 100%;
+          }}
+          .btn-primary:hover {{ filter: brightness(1.1); }}
+          
+          .btn-secondary {{
+            background: transparent; color: var(--yellow-soft); border: 1px solid var(--yellow-soft);
+            padding: 10px 24px; border-radius: 8px; font-weight: 600; cursor: pointer;
+            text-decoration: none; display: inline-block; text-align: center;
+          }}
+          .btn-secondary:hover {{ background: rgba(255, 210, 122, 0.1); }}
+
+          .camera-buttons {{ display: flex; gap: 16px; justify-content: center; margin-top: 24px; }}
+
+          /* Samples */
+          .samples-grid {{ display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; margin-top: 24px; }}
+          .sample-item img {{
+            width: 100px; height: 75px; object-fit: cover; border-radius: 8px;
+            border: 2px solid transparent; transition: 0.3s; cursor: pointer;
+          }}
+          .sample-item img:hover {{ border-color: var(--orange-main); transform: scale(1.05); }}
+
+          /* Network Info */
+          .network-info {{
+            text-align: center; margin-top: 32px; font-size: 14px; color: var(--lavender);
+            display: flex; flex-direction: column; align-items: center; gap: 12px;
+          }}
+          .network-info strong {{ color: var(--white); }}
+          .qr-img {{ width: 120px; height: 120px; border-radius: 8px; }}
+        </style>
+      </head>
+      <body>
+        <div class="header-glow"></div>
+
+        <div class="container">
+          <!-- HERO / HEADER -->
+          <header class="hero">
+            <div class="badge-pkm">PKM DIES NATALIS UNIVERSITAS TRISAKTI KE-61</div>
+            <h1><span>SIJALAK</span></h1>
+            <div class="tagline">SEE BEYOND HEAT.<br>DETECT BEFORE DISASTER.</div>
+            <p class="desc">Sistem Deteksi Dini Kebakaran Berbasis Kecerdasan Buatan dan Kamera Termal dengan Energi Surya serta Komunikasi LoRa Mandiri Tanpa Internet.</p>
+            
+            <div class="pillars">
+              <div class="pillar-tag">INTELLIGENT DETECTION</div>
+              <div class="pillar-tag">RENEWABLE ENERGY</div>
+              <div class="pillar-tag">AUTONOMOUS COMMUNICATION</div>
+            </div>
+          </header>
+
+          <!-- PROBLEM SECTION -->
+          <section>
+            <h2 class="section-title">Late detection, costly consequences.</h2>
+            <p class="risk-text">Industri menanggung kerugian aset. Masyarakat menanggung risiko keselamatan.</p>
+            
+            <div class="grid-3">
+              <div class="card-problem">
+                <h3><span class="icon-yellow">⏱</span> Late discovery</h3>
+                <p>Titik api kecil sulit dikenali secara visual dan patroli manual.</p>
+              </div>
+              <div class="card-problem">
+                <h3><span class="icon-yellow">⚠️</span> False alarms</h3>
+                <p>Pantulan matahari memicu alarm yang tidak perlu.</p>
+              </div>
+              <div class="card-problem">
+                <h3><span class="icon-yellow">📡</span> Connectivity gap</h3>
+                <p>Daerah terpencil dengan listrik dan internet terbatas.</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- HOW IT WORKS -->
+          <section class="how-it-works">
+            <div class="container">
+              <h2 class="section-title" style="color:var(--yellow-soft)">HOW IT WORKS</h2>
+              <div class="steps">
+                <div class="step">
+                  <h4>1. Deteksi</h4>
+                  <p>Kamera termal mengidentifikasi pola panas.</p>
+                </div>
+                <div class="step">
+                  <h4>2. Klasifikasi</h4>
+                  <p>AI membedakan api dari sumber panas lainnya.</p>
+                </div>
+                <div class="step">
+                  <h4>3. Transmisi</h4>
+                  <p>LoRa mengirimkan informasi peringatan.</p>
+                </div>
+                <div class="step">
+                  <h4>4. Alert</h4>
+                  <p>Alarm lokal memberikan peringatan dini.</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- WHAT MAKES IT DIFFERENT -->
+          <section>
+            <h2 class="section-title">WHAT MAKES SIJALAK DIFFERENT?</h2>
+            <div class="grid-diff">
+              <div class="card-diff">
+                <div class="num">01</div>
+                <h3>INTELLIGENT FIRE RECOGNITION</h3>
+                <p>AI membedakan api dari sumber panas lain untuk meminimalkan alarm palsu.</p>
+              </div>
+              <div class="card-diff">
+                <div class="num">02</div>
+                <h3>SOLAR-POWERED AUTONOMY</h3>
+                <p>Energi surya dan perangkat hemat daya untuk operasional mandiri.</p>
+              </div>
+              <div class="card-diff">
+                <div class="num">03</div>
+                <h3>INTERNET-INDEPENDENT WARNING</h3>
+                <p>Komunikasi LoRa untuk mengirim peringatan tanpa internet.</p>
+              </div>
+            </div>
+
+            <h2 class="section-title" style="margin-top: 60px; font-size: 24px;">DESIGNED FOR</h2>
+            <div class="designed-for">
+              <div class="df-item">
+                <h4>Kawasan Hutan & Lahan</h4>
+                <p>Pemantauan dini area terbuka</p>
+              </div>
+              <div class="df-item">
+                <h4>Daerah Terpencil</h4>
+                <p>Listrik dan internet terbatas</p>
+              </div>
+            </div>
+          </section>
+
+          <!-- LIVE DEMO TOOL -->
+          <section class="demo-section">
+            <h2 class="demo-title">LIVE DEMO</h2>
+            <p class="demo-subtitle">Enam sumber panas. Mana yang api?<br>Tebak dulu, lalu lihat SIJALAK mengklasifikasikannya langsung di stand kami.</p>
+            
+            <div class="tool-container">
+              <div class="tool-inner">
+                
+                <form action="/detect" method="post" enctype="multipart/form-data" class="upload-form">
+                  <div class="file-input-wrapper">
+                    <input type="file" name="file" id="file-upload" accept="image/*" required onchange="document.getElementById('file-name').textContent = this.files[0].name">
+                    <label for="file-upload">📸 Pilih atau Drop Gambar Termal di Sini</label>
+                    <div id="file-name" style="color:var(--lavender); font-size:13px; margin-top:8px;"></div>
+                  </div>
+                  
+                  <div class="slider-group">
+                    <label>Confidence:</label>
+                    <span id="cv" style="color:var(--orange-main); font-weight:bold; width:35px;">0.60</span>
+                    <input type="range" name="conf" min="0.05" max="0.95" step="0.05" value="0.60" style="width: 200px;" oninput="document.getElementById('cv').textContent=this.value">
+                  </div>
+                  
+                  <button type="submit" class="btn-primary">Analisis Gambar</button>
+                </form>
+
+                <div style="text-align:center; margin: 24px 0; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 24px;">
+                  <p style="color:var(--yellow-soft); font-size:14px; margin-bottom:12px; font-weight:600;">Atau coba sample gambar:</p>
+                  <div class="samples-grid">
+                    {sample_html}
+                  </div>
+                </div>
+
+                <div style="text-align:center; margin-top: 24px;">
+                  <p style="color:var(--yellow-soft); font-size:14px; margin-bottom:12px; font-weight:600;">Demo Kamera Langsung:</p>
+                  <div class="camera-buttons">
+                    <a href="/camera" target="_blank" class="btn-secondary">📷 Buka Kamera Browser</a>
+                    <a href="/video" target="_blank" class="btn-secondary">▶ Server Webcam</a>
+                  </div>
+                </div>
+
+                <div class="network-info">
+                  {f'<img src="{qr}" class="qr-img" alt="QR">' if qr else ''}
+                  <div>Share URL: <strong>{url}</strong></div>
+                  <div style="font-size:12px; opacity:0.6;">Device: {DEVICE} · MQTT: {MQTT_TOPIC}</div>
+                </div>
+
+              </div>
+            </div>
+          </section>
+
+        </div>
+      </body>
+    </html>
+    """
+
+# ------------------------------------------------------------------
+# Favicon (silence 404)
+# ------------------------------------------------------------------
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    return Response(status_code=204)
+
+# ------------------------------------------------------------------
+# Detection endpoints
+# ------------------------------------------------------------------
+@app.post("/detect")
+async def detect(
+    file: UploadFile = File(...),
+    conf: float = Query(0.60, ge=0.05, le=0.95),
+):
+    data = await file.read()
+    img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    if img is None:
+        return JSONResponse({"error": "Invalid image"}, status_code=400)
+    
+    results = model(img, conf=conf, device=DEVICE, verbose=False)
+
+    dets = [
+        {"class": model.names[int(b.cls)],
+         "confidence": round(float(b.conf), 4),
+         "bbox": [round(v, 2) for v in b.xyxy[0].tolist()]}
+        for b in results[0].boxes
+    ]
+    publish_detections(dets, source="upload")
+
+    annotated = results[0].plot()
+    _, buf = cv2.imencode(".jpg", annotated)
+    return StreamingResponse(io.BytesIO(buf.tobytes()), media_type="image/jpeg")
+
+@app.get("/detect/sample/{name}")
+async def detect_sample(
+    name: str,
+    conf: float = Query(0.60, ge=0.05, le=0.95),
+):
+    safe = Path(name).name
+    path = SAMPLES_DIR / safe
+    if not path.exists():
+        return JSONResponse({"error": "Sample not found"}, status_code=404)
+    
+    img = cv2.imread(str(path))
+    results = model(img, conf=conf, device=DEVICE, verbose=False)
+
+    dets = [
+        {"class": model.names[int(b.cls)],
+         "confidence": round(float(b.conf), 4),
+         "bbox": [round(v, 2) for v in b.xyxy[0].tolist()]}
+        for b in results[0].boxes
+    ]
+    publish_detections(dets, source="sample")
+
+    annotated = results[0].plot()
+    _, buf = cv2.imencode(".jpg", annotated)
+    return StreamingResponse(io.BytesIO(buf.tobytes()), media_type="image/jpeg")
+
+@app.post("/api/detect")
+async def detect_json(
+    file: UploadFile = File(...),
+    conf: float = Query(0.60, ge=0.05, le=0.95),
+):
+    data = await file.read()
+    img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    if img is None:
+        return JSONResponse({"error": "Invalid image"}, status_code=400)
+    
+    results = model(img, conf=conf, device=DEVICE, verbose=False)
+    
+    detections = [
+        {
+            "class": model.names[int(box.cls)],
+            "confidence": round(float(box.conf), 4),
+            "bbox": [round(v, 2) for v in box.xyxy[0].tolist()],
+        }
+        for box in results[0].boxes
+    ]
+    publish_detections(detections, source="camera")
+    
+    return {"count": len(detections), "detections": detections}
+
+# ------------------------------------------------------------------
+# Live camera stream (MJPEG)
+# ------------------------------------------------------------------
+@app.get("/video")
+async def video_feed(
+    conf: float = Query(0.60, ge=0.05, le=0.95),
+):
+    def generate():
+        cap = cv2.VideoCapture(0)
+        if not cap.isOpened():
+            return
+        try:
+            while True:
+                ok, frame = cap.read()
+                if not ok:
+                    break
+                results = model(frame, conf=conf, device=DEVICE, verbose=False)
+                frame = results[0].plot()
+                _, buf = cv2.imencode(".jpg", frame)
+                yield (
+                    b"--frame\r\nContent-Type: image/jpeg\r\n\r\n"
+                    + buf.tobytes()
+                    + b"\r\n"
+                )
+        finally:
+            cap.release()
+
+    return StreamingResponse(
+        generate(),
+        media_type="multipart/x-mixed-replace; boundary=frame",
+    )
+
+@app.get("/camera", response_class=HTMLResponse)
+async def camera_page():
+    return """
+    <!doctype html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>SIJALAK - Live Camera</title>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+        <style>
+          body { margin:0; background:#0F0A1A; color:#FFF; font-family:'Inter',sans-serif; display: flex; flex-direction: column; height: 100vh; overflow: hidden; }
+          #wrap { position:relative; display:flex; flex:1; justify-content:center; align-items:center; overflow:hidden; }
+          video, canvas { max-width:100%; max-height:100%; object-fit: contain; }
+          canvas { position:absolute; pointer-events: none; }
+          #ui { padding:16px; text-align:center; background:#1A1030; border-bottom: 1px solid #3B0F5C; z-index: 10; }
+          button { padding:10px 24px; font-size:15px; font-weight: 600; margin:0 8px; cursor:pointer; border-radius: 8px; border:none; transition: 0.2s; }
+          .btn-start { background:#FF7A2F; color:#1A0B05; }
+          .btn-stop { background:#E0245E; color:#FFF; }
+          .btn-start:hover { filter: brightness(1.1); }
+          .btn-stop:hover { filter: brightness(1.1); }
+          #status { font-size:13px; color:#FFD27A; margin-left: 16px; font-weight: 600; }
+          .slider-group { display: inline-flex; align-items: center; gap: 8px; margin-left: 16px; color:#D9CFE8; font-size: 14px; }
+          input[type=range] { accent-color:#FF7A2F; }
+        </style>
+      </head>
+      <body>
+        <div id="ui">
+          <button id="start" class="btn-start">▶ Start Camera</button>
+          <button id="stop" class="btn-stop">⏹ Stop</button>
+          <div class="slider-group">
+            <label>Conf:</label>
+            <input type="range" id="conf" min="0.05" max="0.95" step="0.05" value="0.60">
+            <span id="cv">0.60</span>
+          </div>
+          <span id="status"></span>
+        </div>
+        <div id="wrap">
+          <video id="vid" autoplay playsinline muted></video>
+          <canvas id="cvs"></canvas>
+        </div>
+
+        <script>
+          const vid = document.getElementById('vid');
+          const cvs = document.getElementById('cvs');
+          const ctx = cvs.getContext('2d');
+          const status = document.getElementById('status');
+          const confEl = document.getElementById('conf');
+          const cvEl = document.getElementById('cv');
+          confEl.oninput = () => cvEl.textContent = confEl.value;
+
+          let stream = null, running = false, busy = false;
+
+          document.getElementById('start').onclick = async () => {
+            try {
+              stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: 'environment', width: 640, height: 480 },
+                audio: false
+              });
+              vid.srcObject = stream;
+              await vid.play();
+              cvs.width = vid.videoWidth;
+              cvs.height = vid.videoHeight;
+              running = true;
+              status.textContent = 'Streaming…';
+              loop();
+            } catch (e) {
+              status.textContent = 'Camera error: ' + e.message;
+            }
+          };
+
+          document.getElementById('stop').onclick = () => {
+            running = false;
+            if (stream) stream.getTracks().forEach(t => t.stop());
+            status.textContent = 'Stopped';
+            ctx.clearRect(0, 0, cvs.width, cvs.height);
+          };
+
+          async function loop() {
+            if (!running) return;
+            if (!busy && vid.readyState >= 2) {
+              busy = true;
+              try {
+                const frame = document.createElement('canvas');
+                frame.width = vid.videoWidth;
+                frame.height = vid.videoHeight;
+                frame.getContext('2d').drawImage(vid, 0, 0);
+                const blob = await new Promise(r => frame.toBlob(r, 'image/jpeg', 0.7));
+                const fd = new FormData();
+                fd.append('file', blob, 'frame.jpg');
+                const res = await fetch('/api/detect?conf=' + confEl.value, { method: 'POST', body: fd });
+                const data = await res.json();
+                
+                // Clear canvas
+                ctx.clearRect(0, 0, cvs.width, cvs.height);
+                
+                // Draw bounding boxes
+                ctx.strokeStyle = '#FF7A2F'; // Orange Main
+                ctx.lineWidth = 3;
+                ctx.font = 'bold 16px Inter, sans-serif';
+                ctx.fillStyle = '#FF7A2F';
+                
+                for (const d of data.detections) {
+                  const [x1, y1, x2, y2] = d.bbox;
+                  ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+                  
+                  // Draw background for text
+                  const text = d.class.toUpperCase() + ' ' + d.confidence.toFixed(2);
+                  const textWidth = ctx.measureText(text).width;
+                  ctx.fillStyle = 'rgba(15, 10, 26, 0.8)';
+                  ctx.fillRect(x1, y1 - 24, textWidth + 8, 24);
+                  
+                  // Draw text
+                  ctx.fillStyle = '#FF7A2F';
+                  ctx.fillText(text, x1 + 4, y1 - 6);
+                }
+              } catch (e) { /* frame skipped */ }
+              busy = false;
+            }
+            setTimeout(loop, 150); // ~6 FPS
+          }
+        </script>
+      </body>
+    </html>
+    """
+
+# ------------------------------------------------------------------
+# Serve sample files
+# ------------------------------------------------------------------
+@app.get("/samples/{name}")
+async def sample_file(name: str):
+    safe = Path(name).name
+    path = SAMPLES_DIR / safe
+    if not path.exists():
+        return JSONResponse({"error": "Not found"}, status_code=404)
+    ext = path.suffix.lower()
+    mime = {
+        ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+        ".png": "image/png", ".webp": "image/webp",
+        ".bmp": "image/bmp",
+    }.get(ext, "application/octet-stream")
+    return Response(content=path.read_bytes(), media_type=mime)
+
+# ------------------------------------------------------------------
+# Entrypoint
+# ------------------------------------------------------------------
+if __name__ == "__main__":
+    ip = get_local_ip()
+    print("\n🚀 SIJALAK Server running!")
+    print(f"   Local:   http://127.0.0.1:{PORT}")
+    print(f"   Network: http://{ip}:{PORT}  ← share this")
+    print(f"   Device:  {DEVICE}")
+    print(f"   MQTT:    {MQTT_BROKER}:{MQTT_PORT} → {MQTT_TOPIC}\n")
+    uvicorn.run(app, host="0.0.0.0", port=PORT)

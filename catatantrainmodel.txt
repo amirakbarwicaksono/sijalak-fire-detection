@@ -1,0 +1,804 @@
+Last login: Mon Nov 30 21:04:37 on ttys004
+firasbudi@192 ~ % which caffeinate
+/usr/bin/caffeinate
+firasbudi@192 ~ % caffeinate -dimsu sleep 5
+firasbudi@192 ~ % which tmux
+tmux not found
+firasbudi@192 ~ % cd "/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python"
+source .venv/bin/activate
+export PYTORCH_ENABLE_MPS_FALLBACK=1
+
+caffeinate -dimsu yolo detect train \
+  data=dataset/yolo/data.yaml \
+  model=yolov8n.pt \
+  epochs=80 \
+  imgsz=640 \
+  batch=16 \
+  device=mps \
+  project=runs \
+  name=fire_v1 \
+  patience=20 \
+  save_period=10 \
+  exist_ok=True
+Downloading https://github.com/ultralyti…: 100% ━━━━━━━━━━━━ 6.2MB 2.0MB/s 3.1s
+New https://pypi.org/project/ultralytics/8.4.223 available 😃 Update with 'pip install -U ultralytics'
+Ultralytics 8.4.222 🚀 Python-3.14.8 torch-2.15.0 MPS (Apple M4)
+engine/trainer: agnostic_nms=False, amp=True, angle=1.0, augment=False, auto_augment=randaugment, batch=16, bgr=0.0, box=7.5, cache=False, cfg=None, channels_last=None, classes=None, close_mosaic=10, cls=0.5, cls_pw=0.0, cls_remap=True, compile=False, conf=None, copy_paste=0.0, copy_paste_mode=flip, cos_lr=False, cutmix=0.0, data=dataset/yolo/data.yaml, degrees=0.0, deterministic=True, device=mps, dfl=1.5, dgrad=0.5, dis=6.0, distill_model=None, dlam=1.0, dlog=1.0, dnn=False, dropout=0.0, dynamic=False, embed=None, epochs=80, erasing=0.4, exist_ok=True, fliplr=0.5, flipud=0.0, format=torchscript, fraction=1.0, freeze=None, hsv_h=0.015, hsv_s=0.7, hsv_v=0.4, imgsz=640, iou=None, kobj=1.0, line_width=None, lr0=0.01, lrf=0.01, mask_ratio=4, max_det=300, mixup=0.0, mode=train, model=yolov8n.pt, momentum=0.937, mosaic=1.0, multi_scale=0.0, name=fire_v1, nbs=64, nms=None, opset=None, optimize=False, optimizer=auto, overlap_mask=True, patience=20, perspective=0.0, plots=True, pose=12.0, pretrained=True, profile=False, project=runs, quantize=None, rect=False, resume=False, retina_masks=False, rle=1.0, save=True, save_conf=False, save_crop=False, save_dir=/Users/firasbudi/00. Trisakti/06. Edit BG/MachineLearning/UNCC/runs/detect/runs/fire_v1, save_frames=False, save_json=False, save_period=10, save_txt=False, scale=0.5, seed=0, shear=0.0, show=False, show_boxes=True, show_conf=True, show_labels=True, simplify=True, single_cls=False, source=None, split=val, stream_buffer=False, task=detect, tile=False, tile_overlap=0.2, time=None, tracker=tracktrack.yaml, translate=0.1, val=True, verbose=True, vid_stride=1, visualize=False, warmup_bias_lr=0.1, warmup_epochs=3.0, warmup_momentum=0.8, weight_decay=0.0005, workers=8, workspace=None
+Overriding model.yaml nc=80 with nc=1
+
+                   from  n    params  module                                       arguments                     
+  0                  -1  1       464  ultralytics.nn.modules.conv.Conv             [3, 16, 3, 2]                 
+  1                  -1  1      4672  ultralytics.nn.modules.conv.Conv             [16, 32, 3, 2]                
+  2                  -1  1      7360  ultralytics.nn.modules.block.C2f             [32, 32, 1, True]             
+  3                  -1  1     18560  ultralytics.nn.modules.conv.Conv             [32, 64, 3, 2]                
+  4                  -1  2     49664  ultralytics.nn.modules.block.C2f             [64, 64, 2, True]             
+  5                  -1  1     73984  ultralytics.nn.modules.conv.Conv             [64, 128, 3, 2]               
+  6                  -1  2    197632  ultralytics.nn.modules.block.C2f             [128, 128, 2, True]           
+  7                  -1  1    295424  ultralytics.nn.modules.conv.Conv             [128, 256, 3, 2]              
+  8                  -1  1    460288  ultralytics.nn.modules.block.C2f             [256, 256, 1, True]           
+  9                  -1  1    164608  ultralytics.nn.modules.block.SPPF            [256, 256, 5]                 
+ 10                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 11             [-1, 6]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 12                  -1  1    148224  ultralytics.nn.modules.block.C2f             [384, 128, 1]                 
+ 13                  -1  1         0  torch.nn.modules.upsampling.Upsample         [None, 2, 'nearest']          
+ 14             [-1, 4]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 15                  -1  1     37248  ultralytics.nn.modules.block.C2f             [192, 64, 1]                  
+ 16                  -1  1     36992  ultralytics.nn.modules.conv.Conv             [64, 64, 3, 2]                
+ 17            [-1, 12]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 18                  -1  1    123648  ultralytics.nn.modules.block.C2f             [192, 128, 1]                 
+ 19                  -1  1    147712  ultralytics.nn.modules.conv.Conv             [128, 128, 3, 2]              
+ 20             [-1, 9]  1         0  ultralytics.nn.modules.conv.Concat           [1]                           
+ 21                  -1  1    493056  ultralytics.nn.modules.block.C2f             [384, 256, 1]                 
+ 22        [15, 18, 21]  1    751507  ultralytics.nn.modules.head.Detect           [1, 16, None, [64, 128, 256]] 
+Model summary: 129 layers, 3,011,043 parameters, 3,011,027 gradients, 8.2 GFLOPs
+
+Transferred 349/355 items from pretrained weights
+Freezing layer 'model.22.dfl.conv.weight'
+train: Fast image access ✅ (ping: 0.0±0.0 ms, read: 791.3±624.0 MB/s, size: 252.3 KB)
+train: Scanning /Users/firasbudi/00…: 100% ━━━━━━━━━━━━ 1210/1210 1.5Kit/s 0.8s
+train: New cache created: /Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/dataset/yolo/labels/train.cache
+val: Fast image access ✅ (ping: 0.0±0.0 ms, read: 155.4±55.5 MB/s, size: 21.5 KB)
+val: Scanning /Users/firasbudi/00. Tr…: 100% ━━━━━━━━━━━━ 316/316 3.6Kit/s 0.1s
+val: New cache created: /Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/dataset/yolo/labels/val.cache
+optimizer: 'optimizer=auto' found, ignoring 'lr0=0.01' and determining best 'optimizer' and 'lr0' automatically... 
+optimizer: AdamW(lr=0.002, momentum=0.9) with parameter groups 57 weight(decay=0.0), 64 weight(decay=0.0005), 63 bias(decay=0.0)
+Plotting labels to /Users/firasbudi/00. Trisakti/06. Edit BG/MachineLearning/UNCC/runs/detect/runs/fire_v1/labels.jpg... 
+Using 1210 train, 316 val images for fraction=1.0 at imgsz=640
+Using 0 dataloader workers
+Logging results to /Users/firasbudi/00. Trisakti/06. Edit BG/MachineLearning/UNCC/runs/detect/runs/fire_v1
+Starting training for 80 epochs...
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+       1/80      4.25G      1.542      2…: 100% ━━━━━━━━━━━━ 76/76 1.2it/s 1:04
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 1.8it/s 5.5s
+                   all        316        515      0.611      0.454      0.494      0.233
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+       2/80      4.26G      1.549      …: 100% ━━━━━━━━━━━━ 76/76 1.7it/s 45.2s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.8s
+                   all        316        515      0.409      0.515      0.322      0.151
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+       3/80      4.34G      1.541      …: 100% ━━━━━━━━━━━━ 76/76 1.7it/s 45.3s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.8s
+                   all        316        515      0.614      0.629      0.627      0.308
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+       4/80      4.28G      1.484      …: 100% ━━━━━━━━━━━━ 76/76 1.7it/s 44.9s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.2it/s 4.6s
+                   all        316        515      0.669      0.528      0.586      0.303
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+       5/80      4.28G      1.482      …: 100% ━━━━━━━━━━━━ 76/76 1.7it/s 44.5s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.2it/s 4.6s
+                   all        316        515      0.793      0.648      0.763      0.424
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+       6/80      4.28G      1.455      …: 100% ━━━━━━━━━━━━ 76/76 1.7it/s 44.6s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.2it/s 4.6s
+                   all        316        515      0.663      0.691      0.734      0.413
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+       7/80      4.28G      1.433      …: 100% ━━━━━━━━━━━━ 76/76 1.7it/s 44.8s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.2it/s 4.6s
+                   all        316        515      0.791      0.714      0.782      0.448
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+       8/80      4.34G      1.438      …: 100% ━━━━━━━━━━━━ 76/76 1.7it/s 45.0s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.2it/s 4.6s
+                   all        316        515      0.801      0.744      0.807      0.482
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+       9/80      4.28G      1.377      …: 100% ━━━━━━━━━━━━ 76/76 1.6it/s 46.7s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.7s
+                   all        316        515      0.757      0.709       0.79      0.413
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      10/80      4.26G       1.36      …: 100% ━━━━━━━━━━━━ 76/76 1.5it/s 50.8s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 1.9it/s 5.1s
+                   all        316        515      0.829      0.727      0.808      0.463
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      11/80      4.23G      1.319     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.4s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.8s
+                   all        316        515      0.817      0.765      0.849      0.516
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      12/80      4.27G      1.325     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.8s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 1.9it/s 5.2s
+                   all        316        515      0.801      0.748      0.815      0.469
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      13/80      4.28G      1.289      …: 100% ━━━━━━━━━━━━ 76/76 1.5it/s 51.6s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.8s
+                   all        316        515      0.845      0.775       0.88      0.544
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      14/80      4.28G      1.287     0…: 100% ━━━━━━━━━━━━ 76/76 1.5it/s 51.8s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.7s
+                   all        316        515      0.853      0.821      0.888      0.538
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      15/80      4.28G      1.231     0…: 100% ━━━━━━━━━━━━ 76/76 1.5it/s 51.4s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.8s
+                   all        316        515      0.843      0.808      0.879      0.552
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      16/80      4.28G      1.228     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.5s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.9s
+                   all        316        515      0.829      0.693      0.786      0.471
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      17/80      4.28G      1.206     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.0s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.896       0.84      0.896      0.552
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      18/80      4.28G      1.195     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.3s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.875       0.86      0.905      0.578
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      19/80      4.28G      1.204     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.2s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.8s
+                   all        316        515      0.868      0.843      0.898       0.57
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      20/80      4.28G      1.194     0…: 100% ━━━━━━━━━━━━ 76/76 1.5it/s 52.4s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.863      0.829      0.891      0.548
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      21/80      4.31G      1.193     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.6s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.879      0.839      0.905      0.569
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      22/80      4.28G      1.164     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.6s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 5.0s
+                   all        316        515      0.871      0.878      0.909      0.588
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      23/80      4.28G      1.189     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.1s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 5.0s
+                   all        316        515      0.891      0.858      0.913      0.588
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      24/80      4.28G       1.15     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.9s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.889      0.822      0.899      0.563
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      25/80      4.26G      1.161     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.9s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.9s
+                   all        316        515      0.898      0.843      0.915      0.608
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      26/80      4.31G       1.14     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.7s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.9s
+                   all        316        515      0.881      0.859      0.912      0.593
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      27/80      4.29G      1.103     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.4s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.891      0.857      0.903      0.616
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      28/80      4.35G      1.094     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.6s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 5.0s
+                   all        316        515      0.909       0.85      0.915       0.59
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      29/80      4.26G      1.111     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.3s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.925      0.864      0.927      0.612
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      30/80      4.26G       1.11     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.0s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.912      0.866      0.929      0.623
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      31/80      4.26G       1.06     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.4s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.887      0.882      0.912      0.622
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      32/80      4.28G      1.093      …: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.6s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 5.0s
+                   all        316        515        0.9      0.854       0.92      0.609
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      33/80      4.34G      1.095     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.7s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 5.0s
+                   all        316        515      0.928      0.824      0.927      0.592
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      34/80      4.28G      1.042     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.5s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 5.0s
+                   all        316        515      0.924       0.87      0.935      0.628
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      35/80      4.28G      1.061     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.3s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.913      0.882      0.926      0.611
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      36/80      4.29G      1.061     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.9s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 5.0s
+                   all        316        515      0.902      0.875      0.932      0.629
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      37/80      4.28G       1.03     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.0s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.9s
+                   all        316        515      0.931      0.888       0.94      0.617
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      38/80      4.28G      1.063     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.6s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 5.0s
+                   all        316        515      0.908      0.884      0.921      0.614
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      39/80      4.28G      1.015     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.1s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 5.0s
+                   all        316        515      0.883      0.889      0.924      0.614
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      40/80      4.28G      1.014     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.1s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.926      0.903       0.94      0.635
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      41/80      4.28G     0.9923     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.2s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 5.0s
+                   all        316        515      0.901      0.893      0.928      0.621
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      42/80      4.29G     0.9866     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.2s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.924      0.899      0.939      0.634
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      43/80      4.28G      0.994     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.3s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 5.0s
+                   all        316        515      0.926      0.897      0.946      0.629
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      44/80      4.29G      0.982     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.3s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.917      0.876      0.927      0.624
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      45/80      4.28G      1.004     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.6s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 5.0s
+                   all        316        515      0.902      0.909      0.942      0.638
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      46/80      4.28G     0.9679     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.6s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.909      0.893      0.934      0.625
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      47/80      4.34G     0.9686     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.2s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 5.0s
+                   all        316        515      0.911      0.898      0.934      0.631
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      48/80      4.28G     0.9543     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.0s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.918      0.887      0.937      0.639
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      49/80      4.28G     0.9532     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.0s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515       0.92      0.899      0.941      0.644
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      50/80      4.28G     0.9379     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.1s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.933      0.909      0.937      0.634
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      51/80      4.28G     0.9475     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.1s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.8s
+                   all        316        515      0.928      0.907      0.934       0.63
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      52/80      4.28G     0.9321     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.9s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.9s
+                   all        316        515       0.93      0.897      0.928      0.632
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      53/80      4.28G      0.926     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.1s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.9s
+                   all        316        515       0.92      0.893       0.93       0.64
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      54/80      4.35G     0.9025      …: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.0s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.902      0.907      0.939      0.639
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      55/80      4.28G     0.9059     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.1s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.904      0.901       0.93      0.637
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      56/80      4.28G     0.9177      …: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.0s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.916      0.897      0.933      0.643
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      57/80      4.26G     0.9133     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.1s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.933      0.898      0.932      0.647
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      58/80      4.28G     0.8957     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.9s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.929      0.899      0.932      0.641
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      59/80      4.29G     0.8769     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.0s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515       0.92      0.911       0.94      0.647
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      60/80      4.28G     0.8634     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.0s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515       0.95      0.907      0.939      0.642
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      61/80      4.28G     0.8788     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 53.2s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 5.0s
+                   all        316        515      0.946      0.915      0.945      0.647
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      62/80      4.29G     0.8511     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.8s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.9s
+                   all        316        515      0.928      0.907      0.934      0.651
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      63/80      4.29G     0.8665     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.9s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 5.0s
+                   all        316        515      0.937      0.918      0.943      0.655
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      64/80      4.35G     0.8462     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.7s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 5.0s
+                   all        316        515      0.936      0.911      0.932      0.646
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      65/80      4.28G     0.8387     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.6s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.9s
+                   all        316        515      0.933      0.901       0.94       0.65
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      66/80      4.29G      0.833     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.5s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.9s
+                   all        316        515      0.937      0.888      0.935      0.653
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      67/80      4.31G     0.8332     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.6s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.938      0.904      0.931      0.652
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      68/80      4.29G     0.8376     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.8s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.8s
+                   all        316        515      0.931      0.922      0.942      0.654
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      69/80      4.28G     0.8174     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.9s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.8s
+                   all        316        515       0.93      0.901      0.925      0.652
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      70/80      4.28G     0.8147     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.5s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.8s
+                   all        316        515      0.933      0.914       0.94      0.652
+Closing dataloader mosaic
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      71/80      4.29G     0.7584     0…: 100% ━━━━━━━━━━━━ 76/76 1.5it/s 51.9s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.927      0.913      0.939      0.656
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      72/80      4.28G     0.7334     0…: 100% ━━━━━━━━━━━━ 76/76 1.5it/s 52.0s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.9s
+                   all        316        515       0.94      0.915      0.935      0.657
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      73/80      4.28G     0.7306     0…: 100% ━━━━━━━━━━━━ 76/76 1.5it/s 52.1s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515       0.93      0.906      0.936      0.659
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      74/80      4.28G     0.7194     0…: 100% ━━━━━━━━━━━━ 76/76 1.5it/s 51.9s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.8s
+                   all        316        515      0.933      0.914      0.937       0.66
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      75/80      4.28G     0.7105     0…: 100% ━━━━━━━━━━━━ 76/76 1.5it/s 51.9s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.1it/s 4.9s
+                   all        316        515      0.944      0.907      0.933      0.658
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      76/80      4.28G     0.7074     0…: 100% ━━━━━━━━━━━━ 76/76 1.5it/s 51.7s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515       0.93      0.924      0.934      0.658
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      77/80      4.28G     0.6943     0…: 100% ━━━━━━━━━━━━ 76/76 1.5it/s 51.6s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 5.0s
+                   all        316        515      0.935      0.917      0.932      0.658
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      78/80      4.28G     0.6911     0…: 100% ━━━━━━━━━━━━ 76/76 1.5it/s 52.2s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.919      0.927      0.933       0.66
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      79/80      4.28G      0.696     0…: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.5s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.931      0.928      0.936       0.66
+
+      Epoch    GPU_mem   box_loss   cls_loss   dfl_loss  Instances       Size
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: scatter_reduce_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+/Users/firasbudi/00. Trisakti/15. PkM Showcase/Python/.venv/lib/python3.14/site-packages/torch/autograd/graph.py:1113: UserWarning: index_put_with_accumulate_mps does not have a deterministic implementation, but you set 'torch.use_deterministic_algorithms(True, warn_only=True)'. You can file an issue at https://github.com/pytorch/pytorch/issues to help us prioritize adding deterministic support for this operation. (Triggered internally at /Users/runner/work/pytorch/pytorch/aten/src/ATen/Context.cpp:224.)
+  return Variable._execution_engine.run_backward(  # Calls into the C++ engine to run the backward pass
+      80/80      4.29G     0.6748      …: 100% ━━━━━━━━━━━━ 76/76 1.4it/s 52.6s
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 4.9s
+                   all        316        515      0.932      0.927      0.935      0.659
+
+80 epochs completed in 1.282 hours.
+Optimizer stripped from /Users/firasbudi/00. Trisakti/06. Edit BG/MachineLearning/UNCC/runs/detect/runs/fire_v1/weights/last.pt, 6.5MB
+Optimizer stripped from /Users/firasbudi/00. Trisakti/06. Edit BG/MachineLearning/UNCC/runs/detect/runs/fire_v1/weights/best.pt, 6.5MB
+
+Validating /Users/firasbudi/00. Trisakti/06. Edit BG/MachineLearning/UNCC/runs/detect/runs/fire_v1/weights/best.pt...
+Ultralytics 8.4.222 🚀 Python-3.14.8 torch-2.15.0 MPS (Apple M4)
+Model summary (fused): 73 layers, 3,132,707 parameters, 0 gradients, 8.6 GFLOPs
+                 Class     Images  Insta…: 100% ━━━━━━━━━━━━ 10/10 2.0it/s 5.0s
+                   all        316        515      0.931      0.928      0.936      0.661
+Speed: 0.1ms preprocess, 4.1ms inference, 0.0ms loss, 4.8ms postprocess per image
+Results saved to /Users/firasbudi/00. Trisakti/06. Edit BG/MachineLearning/UNCC/runs/detect/runs/fire_v1
+💡 Learn more at https://docs.ultralytics.com/modes/train
+(.venv) firasbudi@192 Python % 

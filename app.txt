@@ -1,0 +1,523 @@
+from pathlib import Path
+import socket
+import io
+import os
+import json
+import time
+from contextlib import asynccontextmanager
+
+import cv2
+import uvicorn
+import numpy as np
+import torch
+import paho.mqtt.client as mqtt
+from fastapi import FastAPI, File, UploadFile, Query
+from fastapi.responses import StreamingResponse, HTMLResponse, Response, JSONResponse
+from ultralytics import YOLO
+
+# ------------------------------------------------------------------
+# Config
+# ------------------------------------------------------------------
+PORT = int(os.environ.get("PORT", 8000))
+DEVICE = "mps" if torch.backends.mps.is_available() else "cpu"
+SAMPLES_DIR = Path(__file__).resolve().parent / "samples"
+SAMPLES_DIR.mkdir(exist_ok=True)
+
+# ------------------------------------------------------------------
+# MQTT config
+# ------------------------------------------------------------------
+MQTT_BROKER    = os.environ.get("MQTT_BROKER", "localhost")
+MQTT_PORT      = int(os.environ.get("MQTT_PORT", 1883))
+MQTT_TOPIC     = os.environ.get("MQTT_TOPIC", "edge/yolo/fire")
+MQTT_CLIENT_ID = f"edge-yolo-{socket.gethostname()}"
+
+mqtt_client = mqtt.Client(mqtt.CallbackAPIVersion.VERSION2, client_id=MQTT_CLIENT_ID)
+
+def _on_connect(client, userdata, flags, reason_code, properties):
+    if reason_code == 0:
+        print(f"✅ MQTT connected → {MQTT_BROKER}:{MQTT_PORT}")
+    else:
+        print(f"⚠️ MQTT connect failed rc={reason_code}")
+
+mqtt_client.on_connect = _on_connect
+
+# ------------------------------------------------------------------
+# Load model once at startup
+# ------------------------------------------------------------------
+model_path = Path(__file__).resolve().parent / "fire.pt"
+if not model_path.exists():
+    print(f"⚠️ Model tidak ditemukan di {model_path}, fallback ke yolov8n.pt")
+    model_path = Path(__file__).resolve().parent.parent / "yolov8n.pt"
+    if not model_path.exists():
+        model_path = "yolov8n.pt"
+
+print(f"🔧 Loading model: {model_path}  (device={DEVICE})")
+model = YOLO(str(model_path))
+model.to(DEVICE)
+
+# ------------------------------------------------------------------
+# FastAPI with lifespan (connect / disconnect MQTT)
+# ------------------------------------------------------------------
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    try:
+        mqtt_client.connect(MQTT_BROKER, MQTT_PORT, keepalive=60)
+        mqtt_client.loop_start()
+    except Exception as e:
+        print(f"⚠️ MQTT connect failed: {e} — publishing disabled")
+    yield
+    try:
+        mqtt_client.loop_stop()
+        mqtt_client.disconnect()
+    except Exception:
+        pass
+
+app = FastAPI(title="Edge YOLO Fire Detection Server", lifespan=lifespan)
+
+# ------------------------------------------------------------------
+# Helpers
+# ------------------------------------------------------------------
+def get_local_ip() -> str:
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(("8.8.8.8", 80))
+        ip = s.getsockname()[0]
+    except Exception:
+        ip = "127.0.0.1"
+    finally:
+        s.close()
+    return ip
+
+def _qr_data_uri(url: str) -> str:
+    try:
+        import qrcode
+        from io import BytesIO
+        import base64
+        img = qrcode.make(url)
+        buf = BytesIO()
+        img.save(buf, format="PNG")
+        b64 = base64.b64encode(buf.getvalue()).decode()
+        return f"data:image/png;base64,{b64}"
+    except Exception:
+        return ""
+
+def _list_samples() -> list[str]:
+    exts = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
+    return sorted(
+        p.name for p in SAMPLES_DIR.iterdir()
+        if p.is_file() and p.suffix.lower() in exts
+    )
+
+# ------------------------------------------------------------------
+# MQTT publish helper (Fire)
+# ------------------------------------------------------------------
+# FIRE_NAMES = {"fire"}
+# _last_publish = {"ts": 0.0, "count": -1}
+
+# def publish_detections(detections: list[dict], source: str = "api",
+#                        min_interval: float = 2.0) -> None:
+#     """Publish to MQTT when a fire is detected (debounced)."""
+#     fires = [d for d in detections if d["class"] in FIRE_NAMES]
+#     if not fires:
+#         return
+#     now = time.time()
+#     count = len(fires)
+#     # Debounce: skip if same count and within min_interval
+#     if count == _last_publish["count"] and now - _last_publish["ts"] < min_interval:
+#         return
+#     _last_publish["ts"] = now
+#     _last_publish["count"] = count
+    
+#     payload = {
+#         "timestamp": now,
+#         "source": source,
+#         "device": MQTT_CLIENT_ID,
+#         "fire_count": count,
+#         "fires": [
+#             {"confidence": d["confidence"], "bbox": d["bbox"]}
+#             for d in fires
+#         ],
+#     }
+#     try:
+#         mqtt_client.publish(MQTT_TOPIC, json.dumps(payload), qos=1)
+#         print(f"📤 MQTT → {MQTT_TOPIC}: {count} fire(s) [{source}]")
+#     except Exception as e:
+#         print(f"⚠️ MQTT publish failed: {e}")
+FIRE_NAMES = {"fire"}
+FIRE_CONFIDENCE_THRESHOLD = 0.60  # ← Threshold minimum untuk MQTT
+_last_publish = {"ts": 0.0, "count": -1}
+
+def publish_detections(detections: list[dict], source: str = "api",
+                       min_interval: float = 2.0) -> None:
+    """Publish to MQTT when a fire is detected (debounced + filtered)."""
+    # Filter: Harus 'fire' DAN confidence >= 0.60
+    fires = [
+        d for d in detections 
+        if d["class"] in FIRE_NAMES and d["confidence"] >= FIRE_CONFIDENCE_THRESHOLD
+    ]
+    
+    if not fires:
+        return
+    
+    now = time.time()
+    count = len(fires)
+    if count == _last_publish["count"] and now - _last_publish["ts"] < min_interval:
+        return
+    
+    _last_publish["ts"] = now
+    _last_publish["count"] = count
+    
+    payload = {
+        "timestamp": now,
+        "source": source,
+        "device": MQTT_CLIENT_ID,
+        "fire_count": count,
+        "fires": [
+            {"confidence": d["confidence"], "bbox": d["bbox"]}
+            for d in fires
+        ],
+    }
+    try:
+        mqtt_client.publish(MQTT_TOPIC, json.dumps(payload), qos=1)
+        print(f"📤 MQTT → {MQTT_TOPIC}: {count} fire(s) [{source}]")
+    except Exception as e:
+        print(f"⚠️ MQTT publish failed: {e}")
+
+# ------------------------------------------------------------------
+# UI
+# ------------------------------------------------------------------
+@app.get("/", response_class=HTMLResponse)
+async def index():
+    ip = get_local_ip()
+    url = f"http://{ip}:{PORT}"
+    qr = _qr_data_uri(url)
+    samples = _list_samples()
+
+    sample_html = "".join(
+        f'<a href="/detect/sample/{name}" target="_blank">'
+        f'<img src="/samples/{name}" title="{name}" '
+        f'style="width:120px;height:90px;object-fit:cover;border-radius:6px;'
+        f'margin:4px;border:1px solid #ddd"></a>'
+        for name in samples
+    ) or "<em>No sample images yet — drop some into <code>samples/</code></em>"
+
+    return f"""
+    <!doctype html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Edge YOLO Fire Detection</title>
+        <style>
+          body {{ font-family: system-ui, sans-serif; text-align: center;
+                 padding: 24px; max-width: 780px; margin: 0 auto; color: #222; }}
+          h1 {{ margin-bottom: 4px; }}
+          .url {{ color: #0077cc; word-break: break-all; }}
+          .card {{ background:#f7f9fc; border-radius:12px; padding:20px;
+                   margin:16px 0; box-shadow:0 1px 4px rgba(0,0,0,.06); }}
+          .qr {{ width:180px; height:180px; image-rendering: pixelated; }}
+          input[type=range] {{ vertical-align: middle; }}
+          button {{ padding:8px 18px; font-size:15px; cursor:pointer;
+                    border-radius:6px; border:1px solid #0077cc;
+                    background:#0077cc; color:#fff; }}
+          button:hover {{ background:#0061a8; }}
+          a {{ text-decoration:none; }}
+          .row {{ display:flex; gap:24px; flex-wrap:wrap; justify-content:center;
+                  align-items:center; }}
+          code {{ background:#eef; padding:2px 6px; border-radius:4px; }}
+        </style>
+      </head>
+      <body>
+        <h1>🔥 Edge YOLO Fire Detection</h1>
+        <p>Share this URL with devices on the same network:</p>
+        <h2 class="url">{url}</h2>
+
+        <div class="card">
+          <div class="row">
+            <div>
+              <p><strong>Scan to open</strong></p>
+              {f'<img class="qr" src="{qr}" alt="QR">' if qr else '<em>QR unavailable</em>'}
+            </div>
+            <div style="text-align:left">
+              <p><strong>Upload an image:</strong></p>
+              <form action="/detect" method="post" enctype="multipart/form-data">
+                <input type="file" name="file" accept="image/*" required><br><br>
+                <label>Confidence: <span id="cv">0.25</span>
+                  <input type="range" name="conf" min="0.05" max="0.95"
+                         step="0.05" value="0.60"
+                         oninput="document.getElementById('cv').textContent=this.value">
+                </label><br><br>
+                <button type="submit">Detect</button>
+              </form>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <p><strong>Try a sample image:</strong></p>
+          <div>{sample_html}</div>
+        </div>
+
+        <div class="card">
+          <p><strong>Live camera</strong> (opens in new tab)</p>
+          <p>
+            <a href="/camera" target="_blank"><button>📷 Browser camera</button></a>
+            <a href="/video" target="_blank"><button>▶ Server webcam</button></a>
+          </p>
+        </div>
+
+        <p style="color:#888;font-size:13px">
+          Device: {DEVICE} · Port {PORT} · MQTT: {MQTT_BROKER}:{MQTT_PORT} → {MQTT_TOPIC} · <a href="/docs">API docs</a>
+        </p>
+      </body>
+    </html>
+    """
+
+# ------------------------------------------------------------------
+# Favicon (silence 404)
+# ------------------------------------------------------------------
+@app.get("/favicon.ico", include_in_schema=False)
+async def favicon():
+    return Response(status_code=204)
+
+# ------------------------------------------------------------------
+# Detection endpoints
+# ------------------------------------------------------------------
+@app.post("/detect")
+async def detect(
+    file: UploadFile = File(...),
+    conf: float = Query(0.60, ge=0.05, le=0.95), ##sebelum 0.25
+):
+    data = await file.read()
+    img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    if img is None:
+        return JSONResponse({"error": "Invalid image"}, status_code=400)
+    
+    results = model(img, conf=conf, device=DEVICE, verbose=False)
+
+    dets = [
+        {"class": model.names[int(b.cls)],
+         "confidence": round(float(b.conf), 4),
+         "bbox": [round(v, 2) for v in b.xyxy[0].tolist()]}
+        for b in results[0].boxes
+    ]
+    publish_detections(dets, source="upload")
+
+    annotated = results[0].plot()
+    _, buf = cv2.imencode(".jpg", annotated)
+    return StreamingResponse(io.BytesIO(buf.tobytes()), media_type="image/jpeg")
+
+@app.get("/detect/sample/{name}")
+async def detect_sample(
+    name: str,
+    conf: float = Query(0.60, ge=0.05, le=0.95),
+):
+    safe = Path(name).name
+    path = SAMPLES_DIR / safe
+    if not path.exists():
+        return JSONResponse({"error": "Sample not found"}, status_code=404)
+    
+    img = cv2.imread(str(path))
+    results = model(img, conf=conf, device=DEVICE, verbose=False)
+
+    dets = [
+        {"class": model.names[int(b.cls)],
+         "confidence": round(float(b.conf), 4),
+         "bbox": [round(v, 2) for v in b.xyxy[0].tolist()]}
+        for b in results[0].boxes
+    ]
+    publish_detections(dets, source="sample")
+
+    annotated = results[0].plot()
+    _, buf = cv2.imencode(".jpg", annotated)
+    return StreamingResponse(io.BytesIO(buf.tobytes()), media_type="image/jpeg")
+
+@app.post("/api/detect")
+async def detect_json(
+    file: UploadFile = File(...),
+    conf: float = Query(0.60, ge=0.05, le=0.95),
+):
+    data = await file.read()
+    img = cv2.imdecode(np.frombuffer(data, np.uint8), cv2.IMREAD_COLOR)
+    if img is None:
+        return JSONResponse({"error": "Invalid image"}, status_code=400)
+    
+    results = model(img, conf=conf, device=DEVICE, verbose=False)
+    
+    detections = [
+        {
+            "class": model.names[int(box.cls)],
+            "confidence": round(float(box.conf), 4),
+            "bbox": [round(v, 2) for v in box.xyxy[0].tolist()],
+        }
+        for box in results[0].boxes
+    ]
+    publish_detections(detections, source="camera")
+    
+    return {"count": len(detections), "detections": detections}
+
+# ------------------------------------------------------------------
+# Live camera stream (MJPEG)
+# ------------------------------------------------------------------
+@app.get("/video")
+async def video_feed(
+    conf: float = Query(0.60, ge=0.05, le=0.95),
+):
+    def generate():
+        cap = cv2.VideoCapture(0)
+        if not cap.isOpened():
+            return
+        try:
+            while True:
+                ok, frame = cap.read()
+                if not ok:
+                    break
+                results = model(frame, conf=conf, device=DEVICE, verbose=False)
+                frame = results[0].plot()
+                _, buf = cv2.imencode(".jpg", frame)
+                yield (
+                    b"--frame\r\nContent-Type: image/jpeg\r\n\r\n"
+                    + buf.tobytes()
+                    + b"\r\n"
+                )
+        finally:
+            cap.release()
+
+    return StreamingResponse(
+        generate(),
+        media_type="multipart/x-mixed-replace; boundary=frame",
+    )
+
+@app.get("/camera", response_class=HTMLResponse)
+async def camera_page():
+    return """
+    <!doctype html>
+    <html>
+      <head>
+        <meta charset="utf-8">
+        <meta name="viewport" content="width=device-width,initial-scale=1">
+        <title>Live YOLO Fire Camera</title>
+        <style>
+          body { margin:0; background:#000; color:#fff; font-family:system-ui,sans-serif; }
+          #wrap { position:relative; display:inline-block; }
+          video, canvas { display:block; max-width:100vw; max-height:90vh; }
+          canvas { position:absolute; top:0; left:0; }
+          #ui { padding:8px; text-align:center; background:#111; }
+          button { padding:8px 16px; font-size:15px; margin:0 4px; cursor:pointer; }
+          #status { font-size:13px; color:#8f8; }
+        </style>
+      </head>
+      <body>
+        <div id="ui">
+          <button id="start">▶ Start camera</button>
+          <button id="stop">⏹ Stop</button>
+          <label>Conf <input type="range" id="conf" min="0.05" max="0.95"
+                 step="0.05" value="0.35" style="vertical-align:middle">
+                 <span id="cv">0.60</span></label> 
+          <span id="status"></span>
+        </div>
+        <div id="wrap">
+          <video id="vid" autoplay playsinline muted></video>
+          <canvas id="cvs"></canvas>
+        </div>
+
+        <script>
+          const vid = document.getElementById('vid');
+          const cvs = document.getElementById('cvs');
+          const ctx = cvs.getContext('2d');
+          const status = document.getElementById('status');
+          const confEl = document.getElementById('conf');
+          const cvEl = document.getElementById('cv');
+          confEl.oninput = () => cvEl.textContent = confEl.value;
+
+          let stream = null, running = false, busy = false;
+
+          document.getElementById('start').onclick = async () => {
+            try {
+              stream = await navigator.mediaDevices.getUserMedia({
+                video: { facingMode: 'environment', width: 640, height: 480 },
+                audio: false
+              });
+              vid.srcObject = stream;
+              await vid.play();
+              cvs.width = vid.videoWidth;
+              cvs.height = vid.videoHeight;
+              running = true;
+              status.textContent = 'streaming…';
+              loop();
+            } catch (e) {
+              status.textContent = 'camera error: ' + e.message;
+            }
+          };
+
+          document.getElementById('stop').onclick = () => {
+            running = false;
+            if (stream) stream.getTracks().forEach(t => t.stop());
+            status.textContent = 'stopped';
+          };
+
+          async function loop() {
+            if (!running) return;
+            if (!busy && vid.readyState >= 2) {
+              busy = true;
+              try {
+                const frame = document.createElement('canvas');
+                frame.width = vid.videoWidth;
+                frame.height = vid.videoHeight;
+                frame.getContext('2d').drawImage(vid, 0, 0);
+                const blob = await new Promise(r =>
+                  frame.toBlob(r, 'image/jpeg', 0.7));
+                const fd = new FormData();
+                fd.append('file', blob, 'frame.jpg');
+                const res = await fetch('/api/detect?conf=' + confEl.value,
+                                        { method: 'POST', body: fd });
+                const data = await res.json();
+                ctx.clearRect(0, 0, cvs.width, cvs.height);
+                ctx.strokeStyle = '#ff4444';
+                ctx.lineWidth = 3;
+                ctx.font = '16px sans-serif';
+                ctx.fillStyle = '#ff4444';
+                for (const d of data.detections) {
+                  const [x1, y1, x2, y2] = d.bbox;
+                  ctx.strokeRect(x1, y1, x2 - x1, y2 - y1);
+                  ctx.fillText(
+                    d.class + ' ' + d.confidence.toFixed(2), x1 + 4, y1 - 6);
+                }
+              } catch (e) { /* frame skipped */ }
+              busy = false;
+            }
+            setTimeout(loop, 150);   // ~6 FPS
+          }
+        </script>
+      </body>
+    </html>
+    """
+
+# ------------------------------------------------------------------
+# Serve sample files
+# ------------------------------------------------------------------
+@app.get("/samples/{name}")
+async def sample_file(name: str):
+    safe = Path(name).name
+    path = SAMPLES_DIR / safe
+    if not path.exists():
+        return JSONResponse({"error": "Not found"}, status_code=404)
+    ext = path.suffix.lower()
+    mime = {
+        ".jpg": "image/jpeg", ".jpeg": "image/jpeg",
+        ".png": "image/png", ".webp": "image/webp",
+        ".bmp": "image/bmp",
+    }.get(ext, "application/octet-stream")
+    return Response(content=path.read_bytes(), media_type=mime)
+
+# ------------------------------------------------------------------
+# Entrypoint
+# ------------------------------------------------------------------
+if __name__ == "__main__":
+    ip = get_local_ip()
+    print("\n🚀 Server running!")
+    print(f"   Local:   http://127.0.0.1:{PORT}")
+    print(f"   Network: http://{ip}:{PORT}  ← share this")
+    print(f"   Device:  {DEVICE}")
+    print(f"   MQTT:    {MQTT_BROKER}:{MQTT_PORT} → {MQTT_TOPIC}\n")
+    uvicorn.run(app, host="0.0.0.0", port=PORT)
